@@ -412,7 +412,7 @@ CSS_HTML = """
     div[data-testid="stVerticalBlock"] { gap: var(--space-md); }
     div[data-testid="stHorizontalBlock"] { row-gap: var(--space-md); }
 
-    div[data-testid="stVerticalBlockBorderWrapper"] {
+    .block-container div[data-testid="stVerticalBlockBorderWrapper"] {
         padding: var(--card-pad-y) var(--card-pad-x) calc(var(--card-pad-y) + 6px) var(--card-pad-x) !important;
         border-radius: 20px !important;
     }
