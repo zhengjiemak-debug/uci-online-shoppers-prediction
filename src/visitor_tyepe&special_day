@@ -1,0 +1,83 @@
+import os
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv('data/raw/online_shoppers_intention.csv')
+df_clean = df.drop_duplicates().reset_index(drop=True)
+df_clean['VisitorType'] = df_clean['VisitorType'].str.strip()
+
+df_clean['SpecialDay_Group'] = df_clean['SpecialDay'].apply(
+    lambda x: 'Normal Day\n(SpecialDay = 0)' if x == 0 else 'Near Special Day\n(SpecialDay > 0)'
+)
+
+overall_conv = df_clean['Revenue'].mean() * 100
+
+visitor_order = ['Returning_Visitor', 'New_Visitor', 'Other']
+visitor_stats = (
+    df_clean.groupby('VisitorType')['Revenue']
+    .agg(Count='count', Conv_Rate='mean')
+    .reindex(visitor_order)
+)
+visitor_stats['Conv_Rate'] *= 100
+
+special_order = ['Normal Day\n(SpecialDay = 0)', 'Near Special Day\n(SpecialDay > 0)']
+special_stats = (
+    df_clean.groupby('SpecialDay_Group')['Revenue']
+    .agg(Count='count', Conv_Rate='mean')
+    .reindex(special_order)
+)
+special_stats['Conv_Rate'] *= 100
+
+sns.set_theme(style="whitegrid")
+fig, axes = plt.subplots(1, 2, figsize=(13, 5.2))
+
+bars_a = axes[0].bar(
+    ['Returning Visitor', 'New Visitor', 'Other'],
+    visitor_stats['Conv_Rate'],
+    width=0.5,
+    color=['#3498db', '#2ecc71', '#95a5a6']
+)
+axes[0].axhline(overall_conv, color='#e74c3c', linestyle='--', linewidth=1.5, label=f'Overall Avg ({overall_conv:.2f}%)')
+axes[0].set_title('A. Conversion Rate by Visitor Type', fontsize=12, fontweight='bold')
+axes[0].set_ylabel('Conversion Rate (%)', fontsize=11)
+axes[0].set_ylim(0, max(visitor_stats['Conv_Rate']) + 6)
+axes[0].legend()
+
+for bar, (_, row) in zip(bars_a, visitor_stats.iterrows()):
+    h = bar.get_height()
+    axes[0].text(
+        bar.get_x() + bar.get_width() / 2, h + 0.6,
+        f"{h:.1f}%\n(n={int(row['Count']):,})",
+        ha='center', va='bottom', fontsize=9.5, fontweight='bold'
+    )
+
+bars_b = axes[1].bar(
+    special_stats.index,
+    special_stats['Conv_Rate'],
+    width=0.45,
+    color=['#3498db', '#e67e22']
+)
+axes[1].axhline(overall_conv, color='#e74c3c', linestyle='--', linewidth=1.5, label=f'Overall Avg ({overall_conv:.2f}%)')
+axes[1].set_title('B. Conversion Rate by Special Day Proximity', fontsize=12, fontweight='bold')
+axes[1].set_ylabel('Conversion Rate (%)', fontsize=11)
+axes[1].set_ylim(0, max(special_stats['Conv_Rate']) + 6)
+axes[1].legend()
+
+for bar, (_, row) in zip(bars_b, special_stats.iterrows()):
+    h = bar.get_height()
+    axes[1].text(
+        bar.get_x() + bar.get_width() / 2, h + 0.6,
+        f"{h:.1f}%\n(n={int(row['Count']):,})",
+        ha='center', va='bottom', fontsize=9.5, fontweight='bold'
+    )
+
+plt.tight_layout()
+os.makedirs('reports/figures', exist_ok=True)
+plt.savefig('reports/figures/fig3_group_relationship.png', dpi=300)
+plt.show()
+
+print("=== Visitor Type Stats ===")
+print(visitor_stats.round(2))
+print("\n=== Special Day Stats ===")
+print(special_stats.round(2))
