@@ -98,7 +98,6 @@ CSS_HTML = """
     div[data-testid="stCaptionContainer"] p { font-size: var(--fs-caption) !important; line-height: 1.6; color: var(--muted); }
     div[data-testid="stWidgetLabel"] p { font-size: var(--fs-label) !important; font-weight: 600 !important; color: var(--ink) !important; }
     div[data-testid="stRadio"] label p { font-size: var(--fs-label) !important; }
-    div[data-testid="stMarkdownContainer"] code { font-size: 0.82em; }
 
     section[data-testid="stSidebar"][aria-expanded="true"] { min-width: 390px; max-width: 390px; }
     section[data-testid="stSidebar"] {
@@ -275,12 +274,12 @@ CSS_HTML = """
         color: var(--ink) !important;
     }
     .eda-note code {
-        background-color: #DCECE4;
-        color: #114735;
-        padding: 2px 8px;
-        border-radius: 6px;
-        font-size: 0.85em;
-        font-weight: 600;
+        background-color: #DCECE4 !important;
+        color: #114735 !important;
+        padding: 2px 8px !important;
+        border-radius: 6px !important;
+        font-size: 0.85em !important;
+        font-weight: 600 !important;
     }
 
     div[data-baseweb="input"] > div,
@@ -338,14 +337,7 @@ CSS_HTML = """
     div[data-baseweb="tab-highlight"] { background-color: var(--primary) !important; height: 3px !important; }
     div[data-baseweb="tab-border"] { background-color: var(--line) !important; }
 
-    /* ---------- Expander / Alert / Table ---------- */
-    div[data-testid="stExpander"] {
-        background: #FFFFFF; border: 1px solid var(--line) !important; border-radius: 16px !important;
-        box-shadow: 0 2px 10px rgba(22,48,42,0.04); overflow: hidden;
-    }
-    div[data-testid="stExpander"] summary { padding: 16px 22px !important; }
-    div[data-testid="stExpander"] summary p { font-size: 1.6rem !important; font-weight: 700 !important; color: var(--ink); }
-
+    /* ---------- Alert / Table ---------- */
     div[data-testid="stAlert"] { border-radius: 14px !important; border: none !important; padding: 10px 14px; }
     div[data-testid="stAlert"] p, div[data-testid="stAlert"] li { font-size: var(--fs-alert) !important; line-height: 1.7; }
 
@@ -470,8 +462,40 @@ CSS_HTML = """
     div[data-testid="stAlert"] p:last-child { margin-bottom: 0; }
 
     /* ---- Expander ---- */
-    div[data-testid="stExpander"] summary { padding: 22px 28px !important; }
-    div[data-testid="stExpander"] div[data-testid="stExpanderDetails"] { padding: 6px 28px 30px 28px !important; }
+    div[data-testid="stExpander"] {
+        background: #FFFFFF !important;
+        border: 1px solid var(--line) !important;
+        border-radius: 16px !important;
+        box-shadow: 0 2px 10px rgba(22,48,42,0.04);
+        overflow: hidden;
+    }
+    div[data-testid="stExpander"] details > summary {
+        background-color: #FAFBFB !important;
+        border-bottom: 1px solid var(--line) !important;
+        padding: 20px 28px !important;
+        flex-direction: row-reverse !important;
+        justify-content: flex-end !important;
+        gap: 10px !important;
+    }
+    div[data-testid="stExpander"] details:not([open]) > summary {
+        border-bottom: none !important;
+    }
+    div[data-testid="stExpander"] summary p {
+        font-size: 1.6rem !important;
+        font-weight: 700 !important;
+        color: var(--ink) !important;
+    }
+    div[data-testid="stExpander"] div[data-testid="stExpanderDetails"] {
+        padding: 22px 28px 28px 28px !important;
+        background: #FFFFFF !important;
+    }
+    div[data-testid="stMarkdownContainer"] code {
+        background-color: #F2F4F3 !important;
+        color: var(--ink) !important;
+        padding: 2px 7px !important;
+        border-radius: 5px !important;
+        font-size: 0.85em !important;
+    }
 
     div[data-testid="stWidgetLabel"] { margin-bottom: 0.65rem; }
     div[data-testid="stWidgetLabel"] p { font-size: 1.55rem !important; line-height: 1.5 !important; }
