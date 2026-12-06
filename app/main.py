@@ -55,6 +55,8 @@ CSS_HTML = """
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
+    html { font-size: 10px !important; }
+
     :root {
         --primary: #1E7A5C;
         --primary-dark: #14543F;
@@ -216,14 +218,6 @@ CSS_HTML = """
     .audit-box span { font-size: 1.15rem; color: var(--muted); font-weight: 600; }
 
     .block-container div[data-testid="stVerticalBlockBorderWrapper"] {
-    background-color: #FFFFFF !important;
-    border: 1px solid var(--line) !important;
-    border-radius: 18px !important;
-    padding: 18px 22px 24px 22px !important;
-    box-shadow: 0 2px 12px rgba(22,48,42,0.05);
-    }
-
-    div[data-testid="stVerticalBlockBorderWrapper"] {
         background-color: #FFFFFF !important;
         border: 1px solid var(--line) !important;
         border-radius: 18px !important;
