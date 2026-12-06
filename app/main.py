@@ -88,7 +88,7 @@ CSS_HTML = """
 
     .block-container {
         max-width: 1560px;
-        padding: 2rem 2.5rem 4rem 2.5rem !important;
+        padding: 4.2rem 2.5rem 4rem 2.5rem !important;
     }
     div[data-testid="stVerticalBlock"] { gap: 1.25rem; }
 
@@ -402,13 +402,21 @@ CSS_HTML = """
         --card-pad-x: 36px;
     }
 
-    .block-container { padding: 2.75rem 3.25rem 6rem 3.25rem !important; }
+    .block-container { padding: 4.2rem 3.25rem 6rem 3.25rem !important; }
     div[data-testid="stVerticalBlock"] { gap: var(--space-md); }
     div[data-testid="stHorizontalBlock"] { row-gap: var(--space-md); }
 
     .block-container div[data-testid="stVerticalBlockBorderWrapper"] {
         padding: var(--card-pad-y) var(--card-pad-x) calc(var(--card-pad-y) + 6px) var(--card-pad-x) !important;
         border-radius: 20px !important;
+    }
+
+    .block-container div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
     }
 
     h2.sec-title { margin: 0 0 var(--space-md) 0 !important; line-height: 1.3 !important; }
@@ -561,7 +569,7 @@ CSS_HTML = """
     .brand { margin: 10px 0 14px 0; }
 
     @media (max-width: 1100px) {
-        .block-container { padding: 2rem 1.5rem 4rem 1.5rem !important; }
+        .block-container { padding: 3.5rem 1.5rem 4rem 1.5rem !important; }
         :root { --card-pad-x: 24px; --card-pad-y: 24px; }
     }
 </style>
