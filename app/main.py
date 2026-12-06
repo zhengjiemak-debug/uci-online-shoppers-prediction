@@ -185,6 +185,10 @@ CSS_HTML = """
         border-radius: 18px; padding: 18px 24px 18px 24px; box-shadow: 0 2px 12px rgba(22,48,42,0.05);
         transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
+    .kpi-card.accent-primary { --accent: #1E7A5C; }
+    .kpi-card.accent-orange { --accent: #F08A24; }
+    .kpi-card.accent-purple { --accent: #7B2D8E; }
+    .kpi-card.accent-periwinkle { --accent: #7C83C8; }
     .kpi-card.active-kpi {
         background: linear-gradient(180deg, #FFFFFF 0%, #F3FAF6 100%);
         box-shadow: 0 8px 22px rgba(30,122,92,0.14);
@@ -533,7 +537,7 @@ CSS_HTML = """
     div[data-testid="stSliderThumbValue"] { font-size: 1.5rem !important; }
     div[data-testid="stSliderTickBarMin"], div[data-testid="stSliderTickBarMax"] { font-size: 1.3rem !important; }
 
-    /* ---- Tabs ---- */
+    /* ---- Tabs ---------- */
     div[data-baseweb="tab-list"] { gap: 14px; margin-bottom: var(--space-md); }
     button[data-baseweb="tab"] { padding: 16px 30px !important; }
     button[data-baseweb="tab"] p { font-size: 1.65rem !important; }
@@ -1196,12 +1200,19 @@ def render_hero(raw_df: pd.DataFrame, audit_meta: dict):
          "?jump=eda_3", "Jump to visitor & holiday chart ↓"),
     ]
     open_view = {"sessions": "data_audit", "conversion": "conversion_overview"}
+    accent_map = {
+        PRIMARY: "accent-primary",
+        ORANGE: "accent-orange",
+        PURPLE: "accent-purple",
+        PERIWINKLE: "accent-periwinkle",
+    }
 
     cards = []
     for k_id, label, value, sub, color, href, cta in kpis:
-        cls = "kpi-card active-kpi" if open_view.get(k_id) == current_view else "kpi-card"
+        accent_cls = accent_map.get(color, "accent-primary")
+        cls = f"kpi-card {accent_cls}" + (" active-kpi" if open_view.get(k_id) == current_view else "")
         cards.append(
-            f'<a class="{cls}" href="{href}" target="_self" style="--accent:{color};">'
+            f'<a class="{cls}" href="{href}" target="_self">'
             f'<div class="kpi-label">{label}</div>'
             f'<div class="kpi-value">{value}</div>'
             f'<div class="kpi-sub">{sub}</div>'
