@@ -215,6 +215,14 @@ CSS_HTML = """
     .audit-box b { display: block; font-size: 1.5rem; font-weight: 800; color: var(--primary-dark); }
     .audit-box span { font-size: 1.15rem; color: var(--muted); font-weight: 600; }
 
+    .block-container div[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 18px !important;
+    padding: 18px 22px 24px 22px !important;
+    box-shadow: 0 2px 12px rgba(22,48,42,0.05);
+    }
+
     div[data-testid="stVerticalBlockBorderWrapper"] {
         background-color: #FFFFFF !important;
         border: 1px solid var(--line) !important;
