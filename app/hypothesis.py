@@ -27,22 +27,33 @@ def wilson_ci(successes: np.ndarray, totals: np.ndarray, z: float = 1.96):
     return np.clip(center - half_width, 0.0, 1.0), np.clip(center + half_width, 0.0, 1.0)
 
 
-@st.cache_data
-def bootstrap_cramers_v(cat_series: pd.Series, target_series: pd.Series, n_boot: int = 1000, seed: int = 42):
+@st.cache_data(show_spinner=False)
+def bootstrap_cramers_v(cat_series: pd.Series, target_series: pd.Series, n_boot: int = 400, seed: int = 42):
     rng = np.random.default_rng(seed)
-    x = cat_series.to_numpy()
-    y = target_series.to_numpy()
-    n = len(y)
-    v_samples = []
-    for _ in range(n_boot):
+    x_codes, uniques = pd.factorize(cat_series, sort=False)
+    y_codes = target_series.to_numpy(dtype=np.int64)
+    k = len(uniques)
+    n = len(y_codes)
+    if k < 2 or n == 0:
+        return 0.0, 0.0
+
+    v_samples = np.empty(n_boot, dtype=np.float64)
+    for b in range(n_boot):
         idx = rng.integers(0, n, size=n)
-        ct = pd.crosstab(x[idx], y[idx])
-        if ct.shape[0] < 2 or ct.shape[1] < 2:
-            v_samples.append(0.0)
+        flat = x_codes[idx] * 2 + y_codes[idx]
+        ct = np.bincount(flat, minlength=k * 2).reshape(k, 2)
+        row_sums = ct.sum(axis=1)
+        col_sums = ct.sum(axis=0)
+        valid = row_sums > 0
+        if valid.sum() < 2 or (col_sums > 0).sum() < 2:
+            v_samples[b] = 0.0
             continue
-        chi2, _, _, _ = chi2_contingency(ct)
-        min_k = min(ct.shape)
-        v_samples.append(np.sqrt(chi2 / (n * (min_k - 1))))
+        ct_v = ct[valid]
+        rs = row_sums[valid][:, None]
+        expected = rs * col_sums[None, :] / n
+        chi2 = float(((ct_v - expected) ** 2 / expected).sum())
+        v_samples[b] = np.sqrt(chi2 / n)
+
     return float(np.percentile(v_samples, 2.5)), float(np.percentile(v_samples, 97.5))
 
 
