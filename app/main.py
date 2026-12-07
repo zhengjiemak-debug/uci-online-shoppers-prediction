@@ -765,6 +765,7 @@ def render_fig(fig):
         pass
     with st.container(border=True):
         st.pyplot(fig)
+    plt.close(fig)
 
 
 def render_table(
@@ -860,7 +861,7 @@ def derive_policy_thresholds(probs: np.ndarray, y_arr: np.ndarray) -> dict:
 def compute_oof_policy_thresholds(estimator, X_train: pd.DataFrame, y_train: pd.Series) -> dict:
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     oof_probs = cross_val_predict(
-        clone(estimator), X_train, y_train, cv=cv, method="predict_proba", n_jobs=-1
+        clone(estimator), X_train, y_train, cv=cv, method="predict_proba", n_jobs=1
     )[:, 1]
     result = derive_policy_thresholds(oof_probs, y_train.to_numpy())
     result["oof_probs"] = oof_probs
@@ -902,7 +903,7 @@ def compute_plugin_oof_policy(clf, X_train: pd.DataFrame, y_train: pd.Series, mo
 
     base_est = getattr(clf, "estimator_", getattr(clf, "estimator", clf))
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-    oof = cross_val_predict(clone(base_est), X_train, y_train, cv=cv, method="predict_proba", n_jobs=-1)[:, 1]
+    oof = cross_val_predict(clone(base_est), X_train, y_train, cv=cv, method="predict_proba", n_jobs=1)[:, 1]
     y_arr = y_train.to_numpy()
     pol = derive_policy_thresholds(oof, y_arr)
 
