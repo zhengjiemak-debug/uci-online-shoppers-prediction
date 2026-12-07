@@ -1,7 +1,8 @@
+import gc
 import importlib
-import textwrap
 import json
 import os
+import textwrap
 from pathlib import Path
 
 import joblib
@@ -55,8 +56,6 @@ CSS_HTML = """
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-    html { font-size: 10px !important; }
-
     :root {
         --primary: #1E7A5C;
         --primary-dark: #14543F;
@@ -88,7 +87,7 @@ CSS_HTML = """
 
     .block-container {
         max-width: 1560px;
-        padding: 4.2rem 2.5rem 4rem 2.5rem !important;
+        padding: 2rem 2.5rem 4rem 2.5rem !important;
     }
     div[data-testid="stVerticalBlock"] { gap: 1.25rem; }
 
@@ -98,6 +97,7 @@ CSS_HTML = """
     div[data-testid="stCaptionContainer"] p { font-size: var(--fs-caption) !important; line-height: 1.6; color: var(--muted); }
     div[data-testid="stWidgetLabel"] p { font-size: var(--fs-label) !important; font-weight: 600 !important; color: var(--ink) !important; }
     div[data-testid="stRadio"] label p { font-size: var(--fs-label) !important; }
+    div[data-testid="stMarkdownContainer"] code { font-size: 0.82em; }
 
     section[data-testid="stSidebar"][aria-expanded="true"] { min-width: 390px; max-width: 390px; }
     section[data-testid="stSidebar"] {
@@ -184,10 +184,6 @@ CSS_HTML = """
         border-radius: 18px; padding: 18px 24px 18px 24px; box-shadow: 0 2px 12px rgba(22,48,42,0.05);
         transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
-    .kpi-card.accent-primary { --accent: #1E7A5C; }
-    .kpi-card.accent-orange { --accent: #F08A24; }
-    .kpi-card.accent-purple { --accent: #7B2D8E; }
-    .kpi-card.accent-periwinkle { --accent: #7C83C8; }
     .kpi-card.active-kpi {
         background: linear-gradient(180deg, #FFFFFF 0%, #F3FAF6 100%);
         box-shadow: 0 8px 22px rgba(30,122,92,0.14);
@@ -220,7 +216,7 @@ CSS_HTML = """
     .audit-box b { display: block; font-size: 1.5rem; font-weight: 800; color: var(--primary-dark); }
     .audit-box span { font-size: 1.15rem; color: var(--muted); font-weight: 600; }
 
-    .block-container div[data-testid="stVerticalBlockBorderWrapper"] {
+    div[data-testid="stVerticalBlockBorderWrapper"] {
         background-color: #FFFFFF !important;
         border: 1px solid var(--line) !important;
         border-radius: 18px !important;
@@ -274,12 +270,12 @@ CSS_HTML = """
         color: var(--ink) !important;
     }
     .eda-note code {
-        background-color: #DCECE4 !important;
-        color: #114735 !important;
-        padding: 2px 8px !important;
-        border-radius: 6px !important;
-        font-size: 0.85em !important;
-        font-weight: 600 !important;
+        background-color: #DCECE4;
+        color: #114735;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 0.85em;
+        font-weight: 600;
     }
 
     div[data-baseweb="input"] > div,
@@ -337,7 +333,14 @@ CSS_HTML = """
     div[data-baseweb="tab-highlight"] { background-color: var(--primary) !important; height: 3px !important; }
     div[data-baseweb="tab-border"] { background-color: var(--line) !important; }
 
-    /* ---------- Alert / Table ---------- */
+    /* ---------- Expander / Alert / Table ---------- */
+    div[data-testid="stExpander"] {
+        background: #FFFFFF; border: 1px solid var(--line) !important; border-radius: 16px !important;
+        box-shadow: 0 2px 10px rgba(22,48,42,0.04); overflow: hidden;
+    }
+    div[data-testid="stExpander"] summary { padding: 16px 22px !important; }
+    div[data-testid="stExpander"] summary p { font-size: 1.6rem !important; font-weight: 700 !important; color: var(--ink); }
+
     div[data-testid="stAlert"] { border-radius: 14px !important; border: none !important; padding: 10px 14px; }
     div[data-testid="stAlert"] p, div[data-testid="stAlert"] li { font-size: var(--fs-alert) !important; line-height: 1.7; }
 
@@ -398,21 +401,13 @@ CSS_HTML = """
         --card-pad-x: 36px;
     }
 
-    .block-container { padding: 4.2rem 3.25rem 6rem 3.25rem !important; }
+    .block-container { padding: 2.75rem 3.25rem 6rem 3.25rem !important; }
     div[data-testid="stVerticalBlock"] { gap: var(--space-md); }
     div[data-testid="stHorizontalBlock"] { row-gap: var(--space-md); }
 
-    .block-container div[data-testid="stVerticalBlockBorderWrapper"] {
+    div[data-testid="stVerticalBlockBorderWrapper"] {
         padding: var(--card-pad-y) var(--card-pad-x) calc(var(--card-pad-y) + 6px) var(--card-pad-x) !important;
         border-radius: 20px !important;
-    }
-
-    .block-container div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stVerticalBlockBorderWrapper"] {
-        background-color: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        border-radius: 0 !important;
     }
 
     h2.sec-title { margin: 0 0 var(--space-md) 0 !important; line-height: 1.3 !important; }
@@ -462,40 +457,8 @@ CSS_HTML = """
     div[data-testid="stAlert"] p:last-child { margin-bottom: 0; }
 
     /* ---- Expander ---- */
-    div[data-testid="stExpander"] {
-        background: #FFFFFF !important;
-        border: 1px solid var(--line) !important;
-        border-radius: 16px !important;
-        box-shadow: 0 2px 10px rgba(22,48,42,0.04);
-        overflow: hidden;
-    }
-    div[data-testid="stExpander"] details > summary {
-        background-color: #FAFBFB !important;
-        border-bottom: 1px solid var(--line) !important;
-        padding: 20px 28px !important;
-        flex-direction: row-reverse !important;
-        justify-content: flex-end !important;
-        gap: 10px !important;
-    }
-    div[data-testid="stExpander"] details:not([open]) > summary {
-        border-bottom: none !important;
-    }
-    div[data-testid="stExpander"] summary p {
-        font-size: 1.6rem !important;
-        font-weight: 700 !important;
-        color: var(--ink) !important;
-    }
-    div[data-testid="stExpander"] div[data-testid="stExpanderDetails"] {
-        padding: 22px 28px 28px 28px !important;
-        background: #FFFFFF !important;
-    }
-    div[data-testid="stMarkdownContainer"] code {
-        background-color: #F2F4F3 !important;
-        color: var(--ink) !important;
-        padding: 2px 7px !important;
-        border-radius: 5px !important;
-        font-size: 0.85em !important;
-    }
+    div[data-testid="stExpander"] summary { padding: 22px 28px !important; }
+    div[data-testid="stExpander"] div[data-testid="stExpanderDetails"] { padding: 6px 28px 30px 28px !important; }
 
     div[data-testid="stWidgetLabel"] { margin-bottom: 0.65rem; }
     div[data-testid="stWidgetLabel"] p { font-size: 1.55rem !important; line-height: 1.5 !important; }
@@ -561,7 +524,7 @@ CSS_HTML = """
     div[data-testid="stSliderThumbValue"] { font-size: 1.5rem !important; }
     div[data-testid="stSliderTickBarMin"], div[data-testid="stSliderTickBarMax"] { font-size: 1.3rem !important; }
 
-    /* ---- Tabs ---------- */
+    /* ---- Tabs ---- */
     div[data-baseweb="tab-list"] { gap: 14px; margin-bottom: var(--space-md); }
     button[data-baseweb="tab"] { padding: 16px 30px !important; }
     button[data-baseweb="tab"] p { font-size: 1.65rem !important; }
@@ -597,7 +560,7 @@ CSS_HTML = """
     .brand { margin: 10px 0 14px 0; }
 
     @media (max-width: 1100px) {
-        .block-container { padding: 3.5rem 1.5rem 4rem 1.5rem !important; }
+        .block-container { padding: 2rem 1.5rem 4rem 1.5rem !important; }
         :root { --card-pad-x: 24px; --card-pad-y: 24px; }
     }
 </style>
@@ -763,9 +726,11 @@ def render_fig(fig):
         _declutter(fig)
     except Exception:
         pass
-    with st.container(border=True):
-        st.pyplot(fig)
-    plt.close(fig)
+    try:
+        with st.container(border=True):
+            st.pyplot(fig)
+    finally:
+        plt.close(fig)
 
 
 def render_table(
@@ -889,17 +854,42 @@ def safe_joblib_load(path: str):
     return joblib.load(real)
 
 
+def _read_valid_joblib_cache(cache_path: str, sig: tuple):
+    if not os.path.isfile(cache_path):
+        return None
+    try:
+        bundle = joblib.load(cache_path)
+        if isinstance(bundle, dict) and bundle.get("sig") == sig and "data" in bundle:
+            return bundle["data"]
+    except Exception:
+        try:
+            os.remove(cache_path)
+        except OSError:
+            pass
+    return None
+
+
+def _atomic_joblib_dump(payload: dict, cache_path: str):
+    tmp_path = f"{cache_path}.{os.getpid()}.tmp"
+    try:
+        joblib.dump(payload, tmp_path, compress=3)
+        os.replace(tmp_path, cache_path)
+    except Exception:
+        try:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+        except OSError:
+            pass
+
+
 def compute_plugin_oof_policy(clf, X_train: pd.DataFrame, y_train: pd.Series, model_path: str) -> dict:
     mtime = round(os.path.getmtime(model_path), 2)
     cache_path = model_path + ".policy.joblib"
     sig = (len(X_train), X_train.shape[1], int(y_train.sum()), mtime)
-    if os.path.isfile(cache_path):
-        try:
-            bundle = joblib.load(cache_path)
-            if bundle.get("sig") == sig:
-                return bundle["data"]
-        except Exception:
-            pass
+
+    cached = _read_valid_joblib_cache(cache_path, sig)
+    if cached is not None:
+        return cached
 
     base_est = getattr(clf, "estimator_", getattr(clf, "estimator", clf))
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
@@ -928,10 +918,8 @@ def compute_plugin_oof_policy(clf, X_train: pd.DataFrame, y_train: pd.Series, mo
             "high_conv": float(y_arr[high_m].mean() * 100) if high_m.any() else 0.0,
         })
     pol["oof_probs"] = oof
-    try:
-        joblib.dump({"sig": sig, "data": pol}, cache_path, compress=3)
-    except Exception:
-        pass
+    _atomic_joblib_dump({"sig": sig, "data": pol}, cache_path)
+    gc.collect()
     return pol
 
 
@@ -1027,6 +1015,9 @@ def load_all_assets():
         "prod_ratio": (pr_min, pr_max),
     }
 
+    del raw_uncleaned, raw_for_split, X_raw, y_raw, X_train_raw, y_train_raw
+    gc.collect()
+
     zero_var_cols = [c for c in X_train.columns if X_train[c].nunique() <= 1]
     audit_meta = {
         "raw_total_rows": raw_total_rows,
@@ -1068,14 +1059,7 @@ def load_all_assets():
     cache_sig = (len(X_train), len(feature_cols), int(y_train.sum()), round(svm_mtime, 2))
     policy_cache_path = os.path.join(MODELS_DIR, "oof_policy_cache.joblib")
 
-    policy_thresholds = None
-    if os.path.exists(policy_cache_path):
-        try:
-            cached_bundle = joblib.load(policy_cache_path)
-            if cached_bundle.get("sig") == cache_sig:
-                policy_thresholds = cached_bundle["data"]
-        except Exception:
-            policy_thresholds = None
+    policy_thresholds = _read_valid_joblib_cache(policy_cache_path, cache_sig)
 
     if policy_thresholds is None:
         policy_thresholds = {
@@ -1086,10 +1070,9 @@ def load_all_assets():
                 policy_thresholds["svm_cal"] = compute_oof_policy_thresholds(svm_prob_model, X_train, y_train)
             except Exception as exc:
                 print(f"[load_all_assets] SVM OOF thresholds skipped: {exc}")
-        try:
-            joblib.dump({"sig": cache_sig, "data": policy_thresholds}, policy_cache_path, compress=3)
-        except Exception:
-            pass
+        _atomic_joblib_dump({"sig": cache_sig, "data": policy_thresholds}, policy_cache_path)
+
+    gc.collect()
 
     return {
         "X_train": X_train,
@@ -1225,19 +1208,12 @@ def render_hero(raw_df: pd.DataFrame, audit_meta: dict):
          "?jump=eda_3", "Jump to visitor & holiday chart ↓"),
     ]
     open_view = {"sessions": "data_audit", "conversion": "conversion_overview"}
-    accent_map = {
-        PRIMARY: "accent-primary",
-        ORANGE: "accent-orange",
-        PURPLE: "accent-purple",
-        PERIWINKLE: "accent-periwinkle",
-    }
 
     cards = []
     for k_id, label, value, sub, color, href, cta in kpis:
-        accent_cls = accent_map.get(color, "accent-primary")
-        cls = f"kpi-card {accent_cls}" + (" active-kpi" if open_view.get(k_id) == current_view else "")
+        cls = "kpi-card active-kpi" if open_view.get(k_id) == current_view else "kpi-card"
         cards.append(
-            f'<a class="{cls}" href="{href}" target="_self">'
+            f'<a class="{cls}" href="{href}" target="_self" style="--accent:{color};">'
             f'<div class="kpi-label">{label}</div>'
             f'<div class="kpi-value">{value}</div>'
             f'<div class="kpi-sub">{sub}</div>'
