@@ -196,7 +196,7 @@ def compute_scale_blocks(
     raw_session: dict,
     overall_conv: float,
     X_background: pd.DataFrame = None,
-    n_background: int = 64,
+    n_background: int = 32,
 ):
     from itertools import combinations
     from math import factorial
@@ -583,12 +583,11 @@ CORR_NUM_COLS = [
 def _fig_to_png_bytes(fig) -> bytes:
     fig.tight_layout(pad=1.4, w_pad=3.2, h_pad=2.2)
     buf = BytesIO()
-    fig.savefig(buf, format="png", dpi=165, bbox_inches="tight")
+    fig.savefig(buf, format="png", dpi=120, bbox_inches="tight")
     plt.close(fig)
     return buf.getvalue()
 
 
-@st.cache_data(show_spinner=False)
 def _eda_fig1_monthly_png(_raw_df: pd.DataFrame, n_rows: int, month: str, overall_conv: float) -> bytes:
     fig_m, (ax_vol, ax_conv) = plt.subplots(1, 2, figsize=(13.6, 5.6))
 
@@ -647,7 +646,6 @@ def _eda_fig1_monthly_png(_raw_df: pd.DataFrame, n_rows: int, month: str, overal
     return _fig_to_png_bytes(fig_m)
 
 
-@st.cache_data(show_spinner=False)
 def _eda_fig2_box_png(_raw_df: pd.DataFrame, n_rows: int, page_values: float, prod_dur: float) -> bytes:
     fig_box, axes_box = plt.subplots(1, 2, figsize=(13.2, 5.8))
     palette = {"No Purchase (0)": NEUTRAL_BAR, "Purchase (1)": PRIMARY}
@@ -685,7 +683,6 @@ def _eda_fig2_box_png(_raw_df: pd.DataFrame, n_rows: int, page_values: float, pr
     return _fig_to_png_bytes(fig_box)
 
 
-@st.cache_data(show_spinner=False)
 def _eda_fig3_group_png(
     _raw_df: pd.DataFrame, n_rows: int, visitor_type: str, special_day: float, overall_conv: float
 ) -> bytes:
@@ -777,7 +774,6 @@ def _eda_fig3_group_png(
     return _fig_to_png_bytes(fig_grp)
 
 
-@st.cache_data(show_spinner=False)
 def _eda_fig4_anom_png(_raw_df: pd.DataFrame, n_rows: int, bounce_rates: float, exit_rates: float) -> bytes:
     fig_anom, ax_anom = plt.subplots(figsize=(12.5, 5.6))
     no_buy = _raw_df[_raw_df["Revenue"] == False]
@@ -1252,7 +1248,7 @@ def render(assets: dict) -> None:
         expanded=st.session_state.get("open_eda_1", False),
     ):
         with st.container(border=True):
-            st.image(_eda_fig1_monthly_png(raw_df, n_rows_raw, month, overall_conv), use_container_width=True)
+            st.image(_eda_fig1_monthly_png(raw_df, n_rows_raw, month, overall_conv), width="stretch")
 
         monthly_summary = (
             raw_df.groupby("Month")["Revenue"]
@@ -1278,7 +1274,7 @@ def render(assets: dict) -> None:
         expanded=False,
     ):
         with st.container(border=True):
-            st.image(_eda_fig2_box_png(raw_df, n_rows_raw, float(page_values), float(prod_dur)), use_container_width=True)
+            st.image(_eda_fig2_box_png(raw_df, n_rows_raw, float(page_values), float(prod_dur)), width="stretch")
 
         curr_log_pv = float(np.log1p(page_values))
         med_pv_buy = float(raw_df.loc[raw_df["Revenue"] == True, "Log_PageValues"].median())
@@ -1313,7 +1309,7 @@ def render(assets: dict) -> None:
         with st.container(border=True):
             st.image(
                 _eda_fig3_group_png(raw_df, n_rows_raw, visitor_type, float(special_day), overall_conv),
-                use_container_width=True,
+                width="stretch",
             )
 
         visitor_stats = (
@@ -1347,7 +1343,7 @@ def render(assets: dict) -> None:
         expanded=False,
     ):
         with st.container(border=True):
-            st.image(_eda_fig4_anom_png(raw_df, n_rows_raw, float(bounce_rates), float(exit_rates)), use_container_width=True)
+            st.image(_eda_fig4_anom_png(raw_df, n_rows_raw, float(bounce_rates), float(exit_rates)), width="stretch")
 
         ceiling_cluster = raw_df[(raw_df["BounceRates"] == 0.20) & (raw_df["ExitRates"] == 0.20)]
         corr_val = float(raw_df["BounceRates"].corr(raw_df["ExitRates"]))
@@ -1372,7 +1368,7 @@ def render(assets: dict) -> None:
         expanded=False,
     ):
         with st.container(border=True):
-            st.image(_eda_fig5_corr_png(raw_df, n_rows_raw), use_container_width=True)
+            st.image(_eda_fig5_corr_png(raw_df, n_rows_raw), width="stretch")
 
         corr_rev = raw_df[CORR_NUM_COLS].corr(method="pearson")["Revenue_Int"]
         r_pv = float(corr_rev["PageValues"])
