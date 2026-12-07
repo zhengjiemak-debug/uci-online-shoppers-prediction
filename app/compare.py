@@ -145,7 +145,7 @@ def run_5fold_cv(_X_train: pd.DataFrame, _y_train: pd.Series, n_rows: int, activ
     rows = []
     for name, est in cv_estimators:
         try:
-            res = cross_validate(est, _X_train, _y_train, cv=cv, scoring=scoring, n_jobs=-1)
+            res = cross_validate(est, _X_train, _y_train, cv=cv, scoring=scoring, n_jobs=1)
         except Exception as exc:
             print(f"[run_5fold_cv] skipped {name}: {exc}")
             continue
